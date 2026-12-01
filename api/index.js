@@ -133,11 +133,11 @@ app.post('/convert-audio', upload.single('audio'), (req, res) => {
             res.download(outputPath, (err) => {
                 if (err) {
                     console.error('Error during file download:', err);
-                    res.status(500).send('Error during file download');
+                    if (!res.headersSent) res.status(500).send('Error during file download');
                 }
 
-                fs.unlinkSync(inputPath);
-                fs.unlinkSync(outputPath);
+                fs.existsSync(inputPath) && fs.unlinkSync(inputPath);
+                fs.existsSync(outputPath) && fs.unlinkSync(outputPath);
             });
         })
         .on('error', (err) => {
